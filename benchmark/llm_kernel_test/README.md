@@ -178,10 +178,10 @@ llm_feedback_summary.csv:
   grouped by op, phase, dst_x, dst_y for scheduler feedback
 ```
 
-The summary CSV is intended to be consumed by a future scheduler flag such as:
+The summary CSV can be consumed by the Sparse-Multi-DNN scheduler feedback path:
 
 ```text
---noc_feedback_csv /path/to/llm_feedback_summary.csv
+--llm_feedback_csv /path/to/llm_feedback_summary.csv
 ```
 
 Important columns:
@@ -191,6 +191,62 @@ op,phase,dst_x,dst_y,
 avg_total_noc_delay,avg_payload_delay,avg_response_delay,
 traffic_compression_ratio,sum_effective_macs,sum_compute_iterations
 ```
+
+## Current Validation Results
+
+The following runs were used to validate the benchmark integration on this
+workspace.
+
+`make run_trace` with `sample_llm_replay.csv` completed successfully:
+
+```text
+Replay events: 6
+Bench records: 21
+Delay records: 21
+Convergence rounds: 2
+Final benchmark cycles: 3,009,873
+Simulation wall time: 29 seconds
+```
+
+The generated `llm_feedback_summary.csv` grouped the measured NoC feedback as:
+
+```text
+qkv,prefill        total=184 payload=90  response=62  compression=0.3104
+attention,prefill  total=48  payload=20  response=21  compression=0.9238
+mlp,prefill        total=218 payload=114 response=67  compression=0.3077
+qkv,decode         total=107 payload=37  response=38  compression=0.2839
+attention,decode   total=107 payload=79  response=21  compression=0.5139
+mlp,decode         total=124 payload=44  response=43  compression=0.2617
+```
+
+A generated scheduler trace replay from Sparse-Multi-DNN-Scheduling also ran
+through the same path:
+
+```text
+Replay events: 84
+Bench records: 255
+Delay records: 255
+Convergence rounds: 2
+Final benchmark cycles: 16,578,521
+Simulation wall time: 1 minute 35 seconds
+```
+
+The corresponding grouped feedback had one group per operation, all mapped to
+chiplet `(0,1)` in that generated trace:
+
+```text
+qkv,prefill        events=28 avg_total_noc_delay=255
+attention,prefill  events=28 avg_total_noc_delay=255
+mlp,prefill        events=28 avg_total_noc_delay=255
+```
+
+## Figures
+
+This benchmark directory does not currently generate figures directly. It emits
+CSV feedback files for downstream analysis. The end-to-end scheduler feedback
+loop and plotting utilities live in the Sparse-Multi-DNN-Scheduling repository,
+for example `dysta_scheduler/run_llm_feedback_loop.py` and
+`dysta_scheduler/plot_llm_feedback_loop_results.py`.
 
 ## Why This Exists
 
@@ -212,5 +268,7 @@ Sparse-Multi-DNN-Scheduling LLM trace
 
 ## Next Step
 
-The next useful extension is an automated feedback loop that parses Popnet
-`delayInfo.txt` and updates the scheduler's NoC cost model.
+The scheduler-side feedback loop is already available in the companion
+Sparse-Multi-DNN-Scheduling repository. The next useful extension inside
+LEGOSIM_MICRO is to keep the generated trace YAML and Popnet topology parameters
+fully configurable from benchmark input files.
