@@ -1,0 +1,4 @@
+schedule_method,task_id,model,layer_idx,chiplet_id,dataflow,start_time,end_time,noc_traffic_bytes,activation_bytes,total_traffic_bytes,activation_sparsity,weight_sparsity
+multi_chiplet_noc_aware,0,llm_tiny,0,0,RS,0,10,6144,2048,6144,0.20,0.70
+multi_chiplet_noc_aware,0,llm_tiny,1,1,WS,10,20,512,2048,512,0.20,0.70
+multi_chiplet_noc_aware,0,llm_tiny,2,2,OS,20,30,8192,2048,8192,0.20,0.70

@@ -1,0 +1,7 @@
+layer,token,phase,op,dst_x,dst_y,payload_bytes,compressed_payload_bytes,response_bytes,activation_sparsity,weight_sparsity,effective_macs,compute_iterations
+0,-1,prefill,qkv,0,1,6144,1907,1024,0.20,0.70,29491,28
+0,-1,prefill,attention,1,0,512,473,512,0.20,0.70,6553,6
+0,-1,prefill,mlp,1,1,8192,2521,1024,0.20,0.70,39321,38
+1,0,decode,qkv,0,1,768,218,256,0.50,0.80,2457,2
+1,0,decode,attention,1,0,4608,2368,512,0.50,0.80,36864,36
+1,0,decode,mlp,1,1,1024,268,256,0.50,0.80,3276,3

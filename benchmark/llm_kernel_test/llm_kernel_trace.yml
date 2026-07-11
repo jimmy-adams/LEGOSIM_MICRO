@@ -1,0 +1,32 @@
+# Trace-driven variant of llm_kernel.yml.
+phase1:
+  - cmd: "$BENCHMARK_ROOT/run_sniper_py27.sh"
+    args: ["--", "$BENCHMARK_ROOT/bin/llm_kernel", "controller", "0", "0", "--trace", "$BENCHMARK_ROOT/sample_llm_replay.csv"]
+    log: "sniper.controller.0.0.log"
+    is_to_stdout: false
+    clock_rate: 1
+  - cmd: "$BENCHMARK_ROOT/run_sniper_py27.sh"
+    args: ["--", "$BENCHMARK_ROOT/bin/llm_kernel", "worker", "0", "1"]
+    log: "sniper.qkv.0.1.log"
+    is_to_stdout: false
+    clock_rate: 1
+  - cmd: "$BENCHMARK_ROOT/run_sniper_py27.sh"
+    args: ["--", "$BENCHMARK_ROOT/bin/llm_kernel", "worker", "1", "0"]
+    log: "sniper.attn.1.0.log"
+    is_to_stdout: false
+    clock_rate: 1
+  - cmd: "$BENCHMARK_ROOT/run_sniper_py27.sh"
+    args: ["--", "$BENCHMARK_ROOT/bin/llm_kernel", "worker", "1", "1"]
+    log: "sniper.mlp.1.1.log"
+    is_to_stdout: false
+    clock_rate: 1
+
+phase2:
+  - cmd: "$SIMULATOR_ROOT/popnet_chiplet/build/popnet"
+    args: ["-A", "100", "-c", "1", "-V", "3", "-B", "12", "-O", "12", "-F", "2", "-L", "1000", "-T", "1000000000", "-r", "1", "-I", "../bench.txt", "-G", "test/mesh_6_6.gv", "-D", "../delayInfo.txt", "-P"]
+    log: "popnet_0.log"
+    is_to_stdout: false
+    clock_rate: 1
+
+bench_file: "./bench.txt"
+delayinfo_file: "./delayInfo.txt"
